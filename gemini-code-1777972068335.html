@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROX - Repair System</title>
+    <style>
+        /* تعريف الألوان الأساسية والمتغيرات */
+        :root {
+            --bg-dark: #0f172a; /* خلفية الصفحة - أزرق غامق جداً */
+            --bg-card: #1e293b; /* خلفية البطاقات - أزرق غامق أقل */
+            --primary: #38bdf8; /* لون الأزرار واللمسات - أزرق سماوي */
+            --primary-hover: #0ea5e9; /* لون الأزرار عند التأشير */
+            --text-main: #f1f5f9; /* نص رئيسي - أبيض باهت */
+            --text-muted: #94a3b8; /* نص ثانوي - رمادي */
+            --border: #334155; /* لون الحدود */
+            --success: #4ade80; /* لون النجاح */
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .main-wrapper {
+            width: 100%;
+            max-width: 700px;
+        }
+
+        /* تنسيق العنوان الرئيسي */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: var(--primary);
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 800;
+        }
+        .header p {
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        /* تنسيق البطاقات (Containers) */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 1.25rem;
+            color: var(--primary);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        /* تنسيق حقول الإدخال */
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        @media (max-width: 600px) {
+            .input-row { grid-template-columns: 1fr; }
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        input:focus {
+            outline: 2px solid var(--primary);
+            border-color: transparent;
+        }
+
+        /* تنسيق الأزرار */
+        button.primary-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s ease-in-out;
+        }
+        button.primary-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* تنسيق الجدول */
+        .table-container {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            text-align: center;
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        tr:last-child td { border-bottom: none; }
+        .price { color: var(--success); font-weight: bold; }
+
+        .delete-btn {
+            background-color: transparent;
+            color: #ef4444;
+            border: 1px solid #ef4444;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .delete-btn:hover { background-color: #ef4444; color: white; }
+
+        .empty-msg {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 20px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="main-wrapper">
+        <div class="header">
+            <h1>ROX</h1>
+            <p>نظام إدارة الصيانة الذكي</p>
+        </div>
+
+        <div class="card">
+            <h2>إضافة عملية صيانة جديدة</h2>
+            
+            <div class="input-row">
+                <div>
+                    <label>اسم الجهاز</label>
+                    <input type="text" id="device" placeholder="iPhone 13">
+                </div>
+                <div>
+                    <label>نوع التصليح</label>
+                    <input type="text" id="task" placeholder="تبديل شاشة">
+                </div>
+            </div>
+
+            <div class="input-row">
+                <div>
+                    <label>سعر القطعة (د.ع)</label>
+                    <input type="number" id="cost" placeholder="0">
+                </div>
+                <div>
+                    <label>ربحك (د.ع)</label>
+                    <input type="number" id="profit" value="10000" placeholder="0">
+                </div>
+            </div>
+
+            <button class="primary-btn" onclick="saveData()">إضافة وحفظ</button>
+        </div>
+
+        <div class="card">
+            <h2>سجل الأجهزة المصنحة</h2>
+            <div id="tableContent" class="table-container">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        // دالة لتحميل البيانات المحفوظة من الـ localStorage عند فتح الصفحة
+        window.onload = function() {
+            displayData();
+        };
+
+        // دالة لحفظ البيانات الجديدة
+        function saveData() {
+            const deviceName = document.getElementById('device').value;
+            const taskName = document.getElementById('task').value;
+            const costPrice = parseInt(document.getElementById('cost').value) || 0;
+            const profitPrice = parseInt(document.getElementById('profit').value) || 0;
+
+            if (deviceName === "" || taskName === "") {
+                alert("عباس، يرجى ملء بيانات الجهاز والتصليح.");
+                return;
+            }
+
+            // إنشاء كائن بيانات جديد مع ID فريد (Date.now())
+            const entry = {
+                id: Date.now(),
+                device: deviceName,
+                task: taskName,
+                total: costPrice + profitPrice
+            };
+
+            // الحصول على السجل الحالي من localStorage، أو إنشاء سجل جديد إذا كان فارغاً
+            let history = JSON.parse(localStorage.getItem('rox_history')) || [];
+            
+            // إضافة الإدخال الجديد للسجل
+            history.push(entry);
+            
+            // حفظ السجل الجديد بعد الإضافة في localStorage
+            localStorage.setItem('rox_history', JSON.stringify(history));
+
+            // إعادة عرض البيانات في الجدول
+            displayData();
+
+            // مسح الحقول للإدخال التالي
+            document.getElementById('device').value = "";
+            document.getElementById('task').value = "";
+            document.getElementById('cost').value = "";
+        }
+
+        // دالة لعرض البيانات في الجدول
+        function displayData() {
+            let history = JSON.parse(localStorage.getItem('rox_history')) || [];
+            const tableContent = document.getElementById('tableContent');
+
+            if (history.length === 0) {
+                tableContent.innerHTML = '<div class="empty-msg">السجل فارغ. أضف أول عملية صيانة.</div>';
+                return;
+            }
+
+            let tableHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الجهاز</th>
+                            <th>نوع التصليح</th>
+                            <th>السعر الكلي</th>
+                            <th>إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            // إضافة كل صف في السجل للجدول
+            history.forEach(item => {
+                tableHTML += `
+                    <tr>
+                        <td>${item.device}</td>
+                        <td>${item.task}</td>
+                        <td class="price">${item.total.toLocaleString()} د.ع</td>
+                        <td><button class="delete-btn" onclick="deleteItem(${item.id})">حذف</button></td>
+                    </tr>
+                `;
+            });
+
+            tableHTML += `
+                    </tbody>
+                </table>
+            `;
+
+            tableContent.innerHTML = tableHTML;
+        }
+
+        // دالة لحذف عنصر من السجل بواسطة الـ id
+        function deleteItem(id) {
+            let history = JSON.parse(localStorage.getItem('rox_history')) || [];
+            
+            // فلترة السجل لاستبعاد العنصر المحذوف
+            history = history.filter(item => item.id !== id);
+            
+            // حفظ السجل الجديد بعد الحذف في localStorage
+            localStorage.setItem('rox_history', JSON.stringify(history));
+            
+            // إعادة عرض البيانات
+            displayData();
+        }
+    </script>
+</body>
+</html>
